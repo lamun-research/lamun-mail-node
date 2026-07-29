@@ -252,6 +252,50 @@ test("sendTemplate() surfaces additional response fields via the index signature
   assert.equal(result["provider"], "ses");
 });
 
+test("sendTemplate() does NOT include idempotentReplayed in the result (even if server headers it)", async () => {
+  const lamun = client(() =>
+    jsonResponse(
+      200,
+      {
+        success: true,
+        data: {
+          messageId: "msg_7",
+          statusUrl: "https://x",
+        },
+      },
+      { "x-request-id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", "idempotent-replayed": "true" },
+    ),
+  );
+
+  const result = await lamun.mail.sendTemplate({ templateId: "tpl_1", to: "a@example.com" });
+
+  // idempotentReplayed must NOT be present in the sendTemplate result
+  assert.ok(!("idempotentReplayed" in result), "sendTemplate result should not have idempotentReplayed field");
+});
+
+test("send() still includes idempotentReplayed in the result (regression guard)", async () => {
+  const lamun = client(() =>
+    jsonResponse(
+      202,
+      {
+        success: true,
+        data: {
+          messageId: "msg_42",
+          status: "queued",
+          statusUrl: "https://api.lamun.my.id/v1/mail/messages/msg_42",
+        },
+      },
+      { "x-request-id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", "idempotent-replayed": "true" },
+    ),
+  );
+
+  const result = await lamun.mail.send({ to: "a@example.com", subject: "Hi" });
+
+  // send() must still include idempotentReplayed
+  assert.ok("idempotentReplayed" in result, "send result should have idempotentReplayed field");
+  assert.equal(result.idempotentReplayed, true);
+});
+
 // ---------------------------------------------------------------------------
 // mail.getMessageStatus()
 // ---------------------------------------------------------------------------

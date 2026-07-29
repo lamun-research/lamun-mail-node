@@ -17,7 +17,17 @@ const IDEMPOTENCY_KEY_PATTERN = /^[\x21-\x7E]{1,128}$/;
 
 function resolveIdempotencyKey(supplied: string | undefined): string {
   if (supplied === undefined) {
-    return randomUUID();
+    const generated = randomUUID();
+    // Validate generated key to ensure structural safety (same validation for all paths)
+    if (!IDEMPOTENCY_KEY_PATTERN.test(generated)) {
+      throw new LamunError({
+        code: "invalid_idempotency_key",
+        message:
+          "Generated idempotency key does not match the required format. " +
+          "Must be 1-128 visible ASCII characters (0x21-0x7E), with no spaces or control characters.",
+      });
+    }
+    return generated;
   }
   if (!IDEMPOTENCY_KEY_PATTERN.test(supplied)) {
     throw new LamunError({
@@ -107,6 +117,10 @@ export class MailResource {
    * Same idempotency-key handling as {@link send}. The API may return
    * additional fields beyond `messageId`/`statusUrl`; they are preserved on
    * the result rather than dropped.
+   *
+   * Note: The `/v1/mail/send-template` endpoint does not send the
+   * `Idempotent-Replayed` header, so the result omits `idempotentReplayed`
+   * (unlike {@link send}, which includes it).
    */
   async sendTemplate(input: SendTemplateInput, options: SendOptions = {}): Promise<SendTemplateResult> {
     const idempotencyKey = resolveIdempotencyKey(options.idempotencyKey);
@@ -118,11 +132,12 @@ export class MailResource {
       requestOptions: options,
     });
 
+    // Spread ...result.data first, then set explicit fields. This order ensures
+    // idempotencyKey and requestId override any conflicting fields from result.data.
     return {
       ...result.data,
       idempotencyKey,
       requestId: result.requestId,
-      idempotentReplayed: result.idempotentReplayed,
     };
   }
 
