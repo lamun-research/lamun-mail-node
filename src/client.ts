@@ -1,4 +1,5 @@
 import { LamunError } from "./errors.js";
+import { MailResource } from "./mail.js";
 import type { LamunOptions, LamunResponseMeta, RequestOptions } from "./types.js";
 
 const DEFAULT_BASE_URL = "https://api.lamun.my.id";
@@ -45,6 +46,9 @@ export class Lamun {
   readonly #timeoutMs: number;
   readonly #fetch: typeof globalThis.fetch;
 
+  /** Mail-sending and status-lookup operations. */
+  readonly mail: MailResource;
+
   constructor(options: LamunOptions = {}) {
     const apiKey = options.apiKey ?? process.env["LAMUN_API_KEY"];
     if (!apiKey) {
@@ -62,6 +66,7 @@ export class Lamun {
     this.#baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
     this.#timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.#fetch = options.fetch ?? globalThis.fetch;
+    this.mail = new MailResource(this);
   }
 
   /**
