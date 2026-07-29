@@ -61,6 +61,30 @@ test("constructor accepts an API key from LAMUN_API_KEY env var", () => {
   }
 });
 
+test("LAMUN_API_KEY env var sends Authorization header with Bearer token", async () => {
+  const originalEnv = process.env.LAMUN_API_KEY;
+  process.env.LAMUN_API_KEY = API_KEY;
+  try {
+    let capturedAuthHeader = "";
+    const client = new Lamun({
+      fetch: fakeFetch((url, init) => {
+        const headers = new Headers(init.headers);
+        capturedAuthHeader = headers.get("authorization") ?? "";
+        return jsonResponse(200, { success: true, data: { test: "ok" } });
+      }),
+    });
+
+    await client.request({ method: "GET", path: "/v1/test" });
+    assert.equal(capturedAuthHeader, `Bearer ${API_KEY}`);
+  } finally {
+    if (originalEnv === undefined) {
+      delete process.env.LAMUN_API_KEY;
+    } else {
+      process.env.LAMUN_API_KEY = originalEnv;
+    }
+  }
+});
+
 // ---------------------------------------------------------------------------
 // Success path
 // ---------------------------------------------------------------------------
@@ -109,6 +133,27 @@ test("request() reports idempotentReplayed from the response header", async () =
   });
 
   assert.equal(result.idempotentReplayed, true);
+});
+
+test("request() sends requestId as x-request-id header", async () => {
+  const requestId = "12345678-1234-1234-1234-123456789012";
+  let capturedXRequestIdHeader = "";
+  const client = new Lamun({
+    apiKey: API_KEY,
+    fetch: fakeFetch((url, init) => {
+      const headers = new Headers(init.headers);
+      capturedXRequestIdHeader = headers.get("x-request-id") ?? "";
+      return jsonResponse(200, { success: true, data: { test: "ok" } });
+    }),
+  });
+
+  await client.request({
+    method: "GET",
+    path: "/v1/test",
+    requestOptions: { requestId },
+  });
+
+  assert.equal(capturedXRequestIdHeader, requestId);
 });
 
 // ---------------------------------------------------------------------------
@@ -172,6 +217,22 @@ test("request() rejects with invalid_response when a 2xx body has success:false"
   const client = new Lamun({
     apiKey: API_KEY,
     fetch: fakeFetch(() => jsonResponse(200, { success: false, error: "should_not_happen" })),
+  });
+
+  await assert.rejects(
+    client.request({ method: "GET", path: "/v1/mail/messages/msg_1" }),
+    (err: unknown) => {
+      assert.ok(err instanceof LamunError);
+      assert.equal(err.code, "invalid_response");
+      return true;
+    },
+  );
+});
+
+test("request() rejects with invalid_response when a 2xx body has success:true but data:null", async () => {
+  const client = new Lamun({
+    apiKey: API_KEY,
+    fetch: fakeFetch(() => jsonResponse(200, { success: true, data: null })),
   });
 
   await assert.rejects(

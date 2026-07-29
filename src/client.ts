@@ -18,7 +18,7 @@ interface EnvelopeLike {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /** Internal shape passed to {@link Lamun.request}. */
@@ -179,7 +179,7 @@ export class Lamun {
     }
 
     const envelope: EnvelopeLike = isRecord(body) ? body : {};
-    if (envelope.success !== true || envelope.data === undefined) {
+    if (envelope.success !== true || !isRecord(envelope.data)) {
       throw new LamunError({
         code: "invalid_response",
         message: "The server returned a successful status but the response body did not match the expected shape.",
