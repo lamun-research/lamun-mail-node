@@ -59,6 +59,50 @@ test("send() posts the input body, method, and Authorization/Idempotency-Key hea
   assert.ok(UUID_RE.test(capturedIdempotencyKey));
 });
 
+test("send() forwards cc and bcc as a single address string", async () => {
+  let capturedBody: Record<string, unknown> = {};
+  const lamun = client((_url, init) => {
+    capturedBody = JSON.parse(String(init.body)) as Record<string, unknown>;
+    return jsonResponse(202, {
+      success: true,
+      data: { messageId: "msg_1", status: "queued", statusUrl: "https://x/status" },
+    });
+  });
+
+  await lamun.mail.send({
+    to: "a@example.com",
+    subject: "Hi",
+    text: "plain",
+    cc: "cc@example.com",
+    bcc: "bcc@example.com",
+  });
+
+  assert.equal(capturedBody["cc"], "cc@example.com");
+  assert.equal(capturedBody["bcc"], "bcc@example.com");
+});
+
+test("send() forwards cc and bcc as arrays of addresses", async () => {
+  let capturedBody: Record<string, unknown> = {};
+  const lamun = client((_url, init) => {
+    capturedBody = JSON.parse(String(init.body)) as Record<string, unknown>;
+    return jsonResponse(202, {
+      success: true,
+      data: { messageId: "msg_1", status: "queued", statusUrl: "https://x/status" },
+    });
+  });
+
+  await lamun.mail.send({
+    to: "a@example.com",
+    subject: "Hi",
+    text: "plain",
+    cc: ["cc1@example.com", "cc2@example.com"],
+    bcc: ["bcc1@example.com"],
+  });
+
+  assert.deepEqual(capturedBody["cc"], ["cc1@example.com", "cc2@example.com"]);
+  assert.deepEqual(capturedBody["bcc"], ["bcc1@example.com"]);
+});
+
 test("send() never includes idempotencyKey in the JSON body", async () => {
   let capturedBody: unknown;
   const lamun = client((_url, init) => {

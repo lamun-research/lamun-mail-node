@@ -42,13 +42,15 @@ const result = await lamun.mail.send({
 console.log(result.messageId, result.status); // "msg_...", "queued"
 ```
 
-You can also pass the key explicitly, along with other options:
+You can also pass options explicitly. **Prefer reading the key from the
+environment** — the string below is only a placeholder to show the shape; never
+paste a real key into source or commit it to a repo:
 
 ```ts
 const lamun = new Lamun({
-  apiKey: "key_abc123.your_secret_here", // falls back to LAMUN_API_KEY
-  baseUrl: "https://api.lamun.my.id",    // override for testing
-  timeoutMs: 30_000,                     // default per-request timeout
+  apiKey: process.env.LAMUN_API_KEY,  // keep the real key in env, not in code
+  baseUrl: "https://api.lamun.my.id", // override for testing
+  timeoutMs: 30_000,                  // default per-request timeout
 });
 ```
 
@@ -72,6 +74,20 @@ const result = await lamun.mail.send({
   subject: "Pesanan diterima",
   text: "Pesanan kamu sedang diproses.",
   html: "<p>Pesanan kamu sedang diproses.</p>",
+});
+```
+
+### CC and BCC
+
+`cc` and `bcc` each accept a single address or an array of addresses:
+
+```ts
+await lamun.mail.send({
+  to: "customer@example.com",
+  subject: "Pesanan diterima",
+  text: "Pesanan kamu sedang diproses.",
+  cc: "sales@example.com",
+  bcc: ["ops@example.com", "archive@example.com"],
 });
 ```
 
