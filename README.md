@@ -1,4 +1,4 @@
-# lamun-mail-node
+# @lamun.my.id/mail-node
 
 Thin Node.js SDK for the [Lamun Mail Public API](https://api.lamun.my.id).
 
@@ -9,7 +9,7 @@ Thin Node.js SDK for the [Lamun Mail Public API](https://api.lamun.my.id).
 ## Install
 
 ```sh
-npm install lamun-mail-node
+npm install @lamun.my.id/mail-node
 ```
 
 ## Security warning
@@ -28,7 +28,7 @@ export LAMUN_API_KEY="key_abc123.your_secret_here"
 ```
 
 ```ts
-import { Lamun } from "lamun-mail-node";
+import { Lamun } from "@lamun.my.id/mail-node";
 
 // Reads LAMUN_API_KEY from the environment when apiKey is omitted.
 const lamun = new Lamun();
@@ -138,7 +138,7 @@ filesystem, so reading the file is your responsibility:
 
 ```ts
 import { readFile } from "node:fs/promises";
-import { toAttachment } from "lamun-mail-node";
+import { toAttachment } from "@lamun.my.id/mail-node";
 
 const bytes = await readFile("./invoice.pdf");
 const attachment = toAttachment("invoice.pdf", bytes, {
@@ -266,7 +266,7 @@ Every failure — HTTP error responses, timeouts, aborts, network failures, or
 unexpected response shapes — is thrown as a `LamunError`:
 
 ```ts
-import { Lamun, LamunError } from "lamun-mail-node";
+import { Lamun, LamunError } from "@lamun.my.id/mail-node";
 
 try {
   await lamun.mail.send({ to: "customer@example.com", subject: "Hi", text: "..." });

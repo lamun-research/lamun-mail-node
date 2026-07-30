@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.1.0] - Unreleased
 
-- Initial scaffold of the `lamun-mail-node` package.
+- Initial scaffold of the `@lamun.my.id/mail-node` package.
 - HTTP client and `LamunError` error model for the Lamun Mail Public API,
   with timeouts, aborts, and `{ success, data }` envelope handling.
 - `mail.send`, `mail.sendTemplate`, and `mail.getMessageStatus`, with
