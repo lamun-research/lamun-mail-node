@@ -2,7 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
-## [0.1.0] - Unreleased
+## [0.2.0]
+
+- Add the optional recipient-specific HTTPS `unsubscribeUrl` field to `mail.send` for campaign emails. Requires API support for one-click unsubscribe.
+
+## [0.1.0]
 
 - Initial scaffold of the `@lamun.my.id/mail-node` package.
 - HTTP client and `LamunError` error model for the Lamun Mail Public API,
