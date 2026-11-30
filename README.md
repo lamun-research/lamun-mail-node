@@ -327,3 +327,23 @@ await lamun.mail.send(input, { signal: controller.signal, timeoutMs: 10_000 });
 ## License
 
 MIT
+
+### Campaign unsubscribe
+
+Pass a recipient-specific HTTPS URL on each `mail.send` call. The API
+adds both RFC 8058 message headers. Include a visible link in the body too.
+
+```ts
+await lamun.mail.send({
+  to: recipient.email,
+  subject: "Newsletter",
+  text: `Newsletter content\n\nUnsubscribe: ${unsubscribeUrl}`,
+  unsubscribeUrl,
+}, { idempotencyKey: `newsletter-${campaign.id}-${recipient.id}` });
+```
+
+Generate and persist an opaque or signed URL for each subscription. Your endpoint
+must accept a form POST containing `List-Unsubscribe=One-Click` without login,
+record the opt-out idempotently, and skip opted-out recipients on future sends.
+A GET from the visible link should show a confirmation page so link scanners do
+not unsubscribe people. Use one recipient per call and omit cc and bcc.

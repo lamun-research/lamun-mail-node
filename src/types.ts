@@ -69,6 +69,8 @@ export interface Attachment {
 export interface SendEmailInput {
   to: string;
   subject: string;
+  /** Recipient-specific HTTPS endpoint for RFC 8058 one-click campaign unsubscribe. */
+  unsubscribeUrl?: string;
   text?: string;
   html?: string;
   body?: string;

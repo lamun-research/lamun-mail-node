@@ -50,11 +50,11 @@ test("send() posts the input body, method, and Authorization/Idempotency-Key hea
     });
   });
 
-  await lamun.mail.send({ to: "a@example.com", subject: "Hi", text: "plain", html: "<p>plain</p>" });
+  await lamun.mail.send({ to: "a@example.com", subject: "Hi", unsubscribeUrl: "https://example.com/u/token", text: "plain", html: "<p>plain</p>" });
 
   assert.equal(capturedUrl, "https://api.lamun.my.id/v1/mail/send");
   assert.equal(capturedMethod, "POST");
-  assert.deepEqual(capturedBody, { to: "a@example.com", subject: "Hi", text: "plain", html: "<p>plain</p>" });
+  assert.deepEqual(capturedBody, { to: "a@example.com", subject: "Hi", unsubscribeUrl: "https://example.com/u/token", text: "plain", html: "<p>plain</p>" });
   assert.equal(capturedAuth, `Bearer ${API_KEY}`);
   assert.ok(UUID_RE.test(capturedIdempotencyKey));
 });
