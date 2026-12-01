@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.1]
+
+- Expose command tracking IDs and partial or ambiguous delivery states. Reject send receipts missing a public tracking ID.
+
 ## [0.2.0]
 
 - Add the optional recipient-specific HTTPS `unsubscribeUrl` field to `mail.send` for campaign emails. Requires API support for one-click unsubscribe.

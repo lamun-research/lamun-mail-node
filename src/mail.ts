@@ -40,6 +40,16 @@ function resolveIdempotencyKey(supplied: string | undefined): string {
   return supplied;
 }
 
+function requireTrackingId(messageId: unknown, requestId?: string): void {
+  if (typeof messageId !== "string" || !messageId.trim()) {
+    throw new LamunError({
+      code: "invalid_response",
+      message: "Mail may have been accepted but the response has no tracking ID. Keep the original idempotency key.",
+      requestId,
+    });
+  }
+}
+
 interface SendAcceptedData {
   messageId: string;
   status: "queued";
@@ -57,6 +67,7 @@ interface SendTemplateData {
 }
 
 interface MessageStatusData {
+  sendId?: string;
   messageId: string;
   status: DeliveryStatus;
   to: string | null;
@@ -102,6 +113,7 @@ export class MailResource {
       requestOptions: options,
     });
 
+    requireTrackingId(result.data.messageId, result.requestId);
     return {
       ...result.data,
       idempotencyKey,
@@ -134,6 +146,7 @@ export class MailResource {
 
     // Spread ...result.data first, then set explicit fields. This order ensures
     // idempotencyKey and requestId override any conflicting fields from result.data.
+    requireTrackingId(result.data.messageId, result.requestId);
     return {
       ...result.data,
       idempotencyKey,
@@ -157,6 +170,7 @@ export class MailResource {
     });
 
     return {
+      ...(result.data.sendId ? { sendId: result.data.sendId } : {}),
       messageId: result.data.messageId,
       status: result.data.status,
       to: result.data.to,

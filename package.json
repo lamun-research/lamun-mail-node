@@ -1,6 +1,6 @@
 {
   "name": "@lamun.my.id/mail-node",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Thin Node.js SDK for the Lamun Mail Public API.",
   "type": "module",
   "sideEffects": false,

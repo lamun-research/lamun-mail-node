@@ -103,12 +103,16 @@ export type DeliveryStatus =
   | "bounced"
   | "failed"
   | "suppressed"
-  | "dropped";
+  | "dropped"
+  | "partial"
+  | "ambiguous";
 
 /**
  * Result of {@link MailResource.send}.
  */
 export interface SendEmailResult {
+  /** Tracking ID assigned by the mail command queue, when available. */
+  sendId?: string;
   messageId: string;
   status: "queued";
   statusUrl: string;
@@ -128,6 +132,8 @@ export interface SendEmailResult {
  * signature rather than dropped.
  */
 export interface SendTemplateResult {
+  /** Tracking ID assigned by the mail command queue, when available. */
+  sendId?: string;
   messageId: string;
   statusUrl: string;
   /** The idempotency key that was actually sent; save it to retry safely. */
@@ -141,6 +147,8 @@ export interface SendTemplateResult {
  * Result of {@link MailResource.getMessageStatus}.
  */
 export interface MessageStatusResult {
+  /** Tracking ID assigned by the mail command queue, when available. */
+  sendId?: string;
   messageId: string;
   status: DeliveryStatus;
   to: string | null;

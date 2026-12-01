@@ -347,3 +347,8 @@ must accept a form POST containing `List-Unsubscribe=One-Click` without login,
 record the opt-out idempotently, and skip opted-out recipients on future sends.
 A GET from the visible link should show a confirmation page so link scanners do
 not unsubscribe people. Use one recipient per call and omit cc and bcc.
+
+For command-based sends, `result.messageId` is the public tracking ID and
+`result.sendId` is the underlying command UUID. Use `mail.getMessageStatus(result.messageId)`
+to poll. A queued receipt confirms acceptance by Lamun. Store the original
+idempotency key and request ID for reconciliation if the outcome is uncertain.

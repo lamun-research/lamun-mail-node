@@ -445,3 +445,9 @@ test("getMessageStatus() has no idempotency key handling (GET has no such option
   await lamun.mail.getMessageStatus("msg_1");
   assert.equal(capturedHeaderKey, null);
 });
+
+test("a successful envelope without a tracking ID reports an invalid response", async () => {
+  const lamun = client(() => jsonResponse(202, { success: true, data: { status: "queued" } }, { "x-request-id": "req-fixture" }));
+  await assert.rejects(lamun.mail.send({ to: "a@example.com", subject: "test" }), (error: unknown) =>
+    error instanceof LamunError && error.code === "invalid_response" && error.requestId === "req-fixture");
+});
